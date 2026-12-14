@@ -8,6 +8,9 @@ See [keep a changelog] for information about writing changes to this log.
 
 ## [Unreleased]
 
+- [PR-80](https://github.com/itk-dev/event-database-api/pull/80)
+  Q4 2026 update: Elasticsearch 8.19.26, Symfony 7.4.25, API Platform 4.4.11, PHPUnit 13.5
+
 ## [1.4.0] - 2026-11-08
 
 - [PR-78](https://github.com/itk-dev/event-database-api/pull/78)

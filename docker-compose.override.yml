@@ -17,7 +17,7 @@ services:
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.rule=Host(`${COMPOSE_DOMAIN}`) && (PathPrefix(`${APP_PATH_PREFIX}`) || PathPrefix(`/_wdt`) || PathPrefix(`/_profiler`))"
 
   elasticsearch:
-    image: elasticsearch:8.19.23
+    image: elasticsearch:8.19.26
     networks:
       - app
       - frontend

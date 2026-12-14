@@ -24,8 +24,9 @@ before starting, and mirror them.
 3. **Provider** — `src/Api/State/<Resource>RepresentationProvider.php`: implement `ProviderInterface` by extending
    `AbstractProvider`. Use `getFilters()` to compile the declared `#[ApiFilter]` attributes into ES query
    fragments, call `IndexInterface::search()`, and return a `SearchResults` (collection op) or a single array
-   (item op). Wire the DTO's `provider:` to this class. Providers are autoconfigured — only touch
-   `config/services.yaml` if you need explicit arguments.
+   (item op). Wire the DTO's `provider:` to this class. Add a service entry for the provider in
+   `config/services.yaml` that sets `$filterLocator: '@api_platform.filter_locator'`, as the other providers do.
+   Autowiring does not inject the filter locator into this `ContainerInterface` argument.
 
 4. **Test** — `tests/ApiPlatform/<Resource>Test.php`: extend `AbstractApiTestCase`, `use` `GetEntitiesTestTrait`
    and `GetItemTestTrait`, and set the static props (`$requestPath`, `$resourceClass`, `$itemId`,

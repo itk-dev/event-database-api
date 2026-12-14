@@ -10,7 +10,7 @@ API platform front-end for the Danish event database used by the municipality of
 `docker-compose.yml` is part of the standard ITK Dev Symfony image but is **not used for domain data** (the
 `migrations/` and `src/Entity/` directories are empty).
 
-Stack: PHP 8.5+, Symfony 7.4, API Platform 4.3, Elasticsearch 8.x. Runs entirely in Docker via
+Stack: PHP 8.5+, Symfony 7.4, API Platform 4.4, Elasticsearch 8.19. Runs entirely in Docker via
 `itkdev/php8.5-fpm` + nginx.
 
 ## Common commands
@@ -28,7 +28,8 @@ task fixtures:load                       # loads demo data from event-database-i
 ```
 
 The site is reachable at `http://$(docker compose port nginx 8080)`. Every API call needs an `X-Api-Key` header
-matching one of the entries in `APP_API_KEYS` (JSON array in `.env.local`).
+matching one of the entries in `APP_API_KEYS` (JSON array in `.env.local`). To add a key, run
+`task console -- app:apikeys:add <username>`.
 
 ### Tests
 
@@ -70,7 +71,7 @@ task coding-standards:apply              # auto-fix all of the above
 task code-analysis                       # PHPStan (level 8) + Rector
 ```
 
-CI (GitHub Actions `pr.yaml`) runs all of these — run them locally before opening a PR.
+CI (the GitHub Actions workflows in `.github/workflows/`) runs all of these — run them locally before opening a PR.
 
 ### API spec
 
@@ -137,6 +138,8 @@ JSON-encoded `APP_API_KEYS` env var. `/api/v2/docs` is public; everything else u
   will fail the suite.
 - PHPStan errors about `App\Api\Dto\*::$id` being unused are intentionally ignored (API Platform writes the property
   reflectively).
+- API Platform 4.4 deprecates `#[ApiFilter]`. `phpstan.dist.neon` ignores this deprecation for `src/Api/Dto/`.
+  Continue to use `#[ApiFilter]` until the change to `#[QueryParameter]` is done for all resources.
 
 ## Works with event-database-imports
 
@@ -169,9 +172,9 @@ run tooling **inside the `phpfpm` container**.
   Rector (on `src`/`tests` PHP), php-cs-fixer, phpstan, twig-cs-fixer, `composer normalize`, prettier, and
   markdownlint on the file you just edited (so single-file changes don't need manual formatting); `PreToolUse`
   blocks edits to generated/locked/secret files
-  (`config/reference.php`, lock files, `.env.local`, …); `Stop` validates the DI container (`lint:container`), warns
-  on ES index-contract changes (`scripts/claude-hook-check-index-contract.sh`), and warns when a resource changed
-  but `public/spec.yaml` was not regenerated (`scripts/claude-hook-check-spec-drift.sh`).
+  (`config/reference.php`, lock files, `.env.local`, `phpstan-baseline.neon`, …); `Stop` validates the DI container
+  (`lint:container`), warns on ES index-contract changes (`scripts/claude-hook-check-index-contract.sh`), and
+  warns when a resource changed but `public/spec.yaml` was not regenerated (`scripts/claude-hook-check-spec-drift.sh`).
 - **Prerequisite:** `jq` must be installed on the **host** — the Edit/Write hooks read the edited file path from the
   tool payload via `jq` and silently no-op without it (`brew install jq`; a `SessionStart` hook warns if missing).
 - **Subagents** (`.claude/agents/`): `pr-readiness` (run all CI-equivalent checks), `reload-fixtures` (reload ES
